@@ -1,0 +1,736 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0c1a24;
+  --text: #f0fdf4;
+  --text-soft: rgba(240, 253, 244, 0.75);
+  --primary: #0d9488;
+  --primary-light: #2dd4bf;
+  --accent: #f59e0b;
+  --survey-line: rgba(45, 212, 191, 0.22);
+  --glass: rgba(255, 255, 255, 0.08);
+  --glass-border: rgba(45, 212, 191, 0.28);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Outfit", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.8s ease;
+}
+
+body.is-loading {
+  overflow: hidden;
+}
+
+body.is-loading .page,
+body.is-loading .top-bar,
+body.is-loading .contact-block,
+body.is-loading .footer {
+  opacity: 0;
+}
+
+body.is-loaded .page,
+body.is-loaded .top-bar,
+body.is-loaded .contact-block,
+body.is-loaded .footer {
+  animation: content-in 0.8s ease forwards;
+}
+
+body.is-loaded .profile-layout {
+  animation: content-in 0.9s ease 0.1s both;
+}
+
+body.is-loaded .contact-block {
+  animation-delay: 0.25s;
+}
+
+body.is-loaded .footer {
+  animation-delay: 0.35s;
+}
+
+@keyframes content-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body.dark-mode {
+  --glass: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.12);
+}
+
+/* ========== PANIC MODE ========== */
+.panic {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  gap: 1rem;
+  background: #000;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+body.panic-mode .panic {
+  opacity: 1;
+  visibility: visible;
+}
+
+.panic__emblem {
+  width: min(220px, 70vw);
+  aspect-ratio: 1 / 1;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 0 22px rgba(245, 158, 11, 0.25));
+  animation: emblem-in 0.55s ease forwards;
+}
+
+.panic__svg {
+  width: 100%;
+  height: 100%;
+}
+
+.panic__text {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+@keyframes emblem-in {
+  from { transform: scale(0.7) rotate(-6deg); opacity: 0; }
+  to { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+/* ========== LOADING — геодезия ========== */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  background: linear-gradient(160deg, #071218 0%, #0c2433 50%, #0a1f18 100%);
+  transition: opacity 0.65s ease, visibility 0.65s ease;
+}
+
+.loader--hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.loader__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(45, 212, 191, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(45, 212, 191, 0.12) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(circle at center, black 10%, transparent 70%);
+}
+
+.loader__cross {
+  width: 72px;
+  height: 72px;
+  position: relative;
+  margin-bottom: 0.25rem;
+  animation: cross-pulse 1.4s ease-in-out infinite;
+}
+
+.loader__cross::before,
+.loader__cross::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.45);
+}
+
+.loader__cross::before {
+  width: 72px;
+  height: 2px;
+}
+
+.loader__cross::after {
+  width: 2px;
+  height: 72px;
+}
+
+@keyframes cross-pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.06); opacity: 0.85; }
+}
+
+.loader__tag {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(45, 212, 191, 0.7);
+}
+
+.loader__title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--primary-light);
+}
+
+.loader__status {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+  min-height: 1.2em;
+}
+
+.loader__bar {
+  width: min(280px, 70vw);
+  height: 4px;
+  margin-top: 0.35rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  border: 1px solid rgba(45, 212, 191, 0.25);
+}
+
+.loader__bar-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  box-shadow: 0 0 12px rgba(45, 212, 191, 0.6);
+  transition: width 0.15s ease;
+}
+
+.loader__percent {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+}
+
+/* Геодезиялық бұрыш белгілері */
+.survey-frame {
+  position: relative;
+}
+
+.survey-frame__corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--accent);
+  border-style: solid;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.survey-frame__corner--tl {
+  top: 6px;
+  left: 6px;
+  border-width: 2px 0 0 2px;
+}
+
+.survey-frame__corner--tr {
+  top: 6px;
+  right: 6px;
+  border-width: 2px 2px 0 0;
+}
+
+.survey-frame__corner--bl {
+  bottom: 6px;
+  left: 6px;
+  border-width: 0 0 2px 2px;
+}
+
+.survey-frame__corner--br {
+  bottom: 6px;
+  right: 6px;
+  border-width: 0 2px 2px 0;
+}
+
+/* ========== БАС БАТЫРМА ========== */
+.top-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  padding: 1.25rem 1.5rem;
+}
+
+.top-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+  border: 1px solid var(--glass-border);
+  background: rgba(8, 22, 32, 0.75);
+  backdrop-filter: blur(16px);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.3s, background 0.3s, border-color 0.3s;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25), inset 0 0 0 1px rgba(245, 158, 11, 0.12);
+  letter-spacing: 0.04em;
+}
+
+.top-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.35);
+}
+
+.top-btn:active {
+  transform: scale(0.96);
+}
+
+.top-btn[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 0 24px rgba(255, 255, 255, 0.08);
+}
+
+.top-btn__icon {
+  font-size: 1.1rem;
+}
+
+/* ========== ФОН — геодезия ========== */
+.background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(160deg, #0c1a24 0%, #0f2d3d 45%, #132a1f 100%);
+}
+
+.background__image {
+  position: absolute;
+  inset: 0;
+  background: url("images/background.png") center / cover no-repeat;
+  opacity: 0.42;
+  transition: opacity 0.9s ease, filter 0.9s ease;
+}
+
+/* Координата торы */
+.background__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--survey-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--survey-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 50%, black 20%, transparent 75%);
+}
+
+/* Рельеф сызықтары (топография) */
+.background__contours {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cpath fill='none' stroke='%232dd4bf' stroke-width='0.8' opacity='0.5' d='M0 200 Q100 150 200 200 T400 200'/%3E%3Cpath fill='none' stroke='%232dd4bf' stroke-width='0.8' opacity='0.4' d='M0 160 Q120 110 240 160 T400 160'/%3E%3Cpath fill='none' stroke='%232dd4bf' stroke-width='0.8' opacity='0.35' d='M0 240 Q80 290 200 240 T400 240'/%3E%3Cpath fill='none' stroke='%232dd4bf' stroke-width='0.8' opacity='0.3' d='M0 120 Q150 80 300 120 T400 120'/%3E%3Cpath fill='none' stroke='%232dd4bf' stroke-width='0.8' opacity='0.25' d='M0 280 Q100 320 250 280 T400 280'/%3E%3C/svg%3E");
+  background-size: 320px 320px;
+}
+
+/* Геодезия жазуы */
+.background__label {
+  position: absolute;
+  left: 1rem;
+  bottom: 22%;
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(45, 212, 191, 0.07);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Координаттар (оң жақ) */
+.background__coords {
+  position: absolute;
+  right: 1.2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-family: "Courier New", monospace;
+  font-size: 0.7rem;
+  color: rgba(45, 212, 191, 0.55);
+  letter-spacing: 0.05em;
+  pointer-events: none;
+}
+
+.background__coords span {
+  padding: 0.25rem 0.5rem;
+  border-left: 2px solid rgba(245, 158, 11, 0.6);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* Геодезиялық белгі (крест) */
+.background__survey-mark {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  right: 12%;
+  bottom: 18%;
+  opacity: 0.2;
+  background:
+    linear-gradient(var(--accent) 2px, transparent 2px) center / 100% 2px no-repeat,
+    linear-gradient(90deg, var(--accent) 2px, transparent 2px) center / 2px 100% no-repeat;
+}
+
+.background__survey-mark::before {
+  content: "";
+  position: absolute;
+  inset: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+}
+
+.background__overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgba(12, 26, 36, 0.75) 0%, rgba(15, 45, 61, 0.6) 50%, rgba(19, 42, 31, 0.7) 100%),
+    radial-gradient(ellipse 60% 40% at 80% 20%, rgba(245, 158, 11, 0.08), transparent);
+  transition: background 0.9s ease;
+}
+
+.background__noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Қара фон режимі */
+body.dark-mode .background__image {
+  opacity: 0;
+  filter: blur(8px);
+}
+
+body.dark-mode .background__overlay {
+  background: #000000;
+}
+
+body.dark-mode .background__grid,
+body.dark-mode .background__contours,
+body.dark-mode .background__coords,
+body.dark-mode .background__survey-mark,
+body.dark-mode .background__label {
+  opacity: 0.12;
+}
+
+body.dark-mode {
+  background: #000000;
+}
+
+/* ========== БЕТ МАЗМҰНЫ ========== */
+.page {
+  min-height: 100vh;
+  padding: 5.6rem 0.8rem 5rem;
+}
+
+.profile-layout {
+  max-width: 330px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.profile-photo {
+  width: min(100%, 330px);
+  height: 170px;
+  overflow: hidden;
+  border-radius: 8px;
+  border: 1px solid rgba(45, 212, 191, 0.45);
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.38),
+    inset 0 0 0 1px rgba(245, 158, 11, 0.15);
+}
+
+.profile-photo__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(1.05) contrast(1.04);
+}
+
+.profile-card {
+  width: min(100%, 330px);
+  padding: 0.85rem 0.95rem 0.85rem 1rem;
+  border-radius: 8px;
+  background: rgba(8, 22, 32, 0.9);
+  border: 1px solid rgba(45, 212, 191, 0.4);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.38),
+    inset 3px 0 0 var(--accent);
+}
+
+.profile-card__role {
+  font-size: 0.67rem;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 0.45rem;
+}
+
+.profile-card__name {
+  font-size: clamp(0.9rem, 1.95vw, 1.03rem);
+  margin-bottom: 0.45rem;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  border-bottom: 1px dashed rgba(45, 212, 191, 0.35);
+  padding-bottom: 0.4rem;
+}
+
+.profile-card__item {
+  color: var(--text-soft);
+  line-height: 1.45;
+  margin-bottom: 0.22rem;
+  font-size: 0.78rem;
+  padding-left: 0.15rem;
+  border-left: 2px solid transparent;
+  transition: border-color 0.2s ease;
+}
+
+.profile-card__item:hover {
+  border-left-color: rgba(245, 158, 11, 0.5);
+}
+
+.profile-card__item strong {
+  color: var(--primary-light);
+  font-weight: 700;
+}
+
+.contact-block {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 3.4rem;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  width: 100%;
+  pointer-events: none;
+}
+
+.contact-block > * {
+  pointer-events: auto;
+}
+
+.social-links {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
+  margin: 0 auto;
+}
+
+.social-links__item {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: #f8fafc;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.32),
+    0 0 0 2px rgba(245, 158, 11, 0.08);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.social-links__icon {
+  width: 26px;
+  height: 26px;
+}
+
+.phone-numbers {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.phone-numbers__link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 200px;
+  padding: 0.45rem 1rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--primary-light);
+  text-decoration: none;
+  border-radius: 8px;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  background: rgba(8, 22, 32, 0.82);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.phone-numbers__link::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-right: 0.55rem;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+}
+
+.phone-numbers__link:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  background: rgba(8, 28, 38, 0.92);
+}
+
+.social-links__item::after {
+  content: "";
+  position: absolute;
+  width: 90%;
+  height: 90%;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  transform: scale(0.45);
+  opacity: 0;
+  transition: transform 0.24s ease, opacity 0.24s ease;
+}
+
+.social-links__item:hover {
+  transform: translateY(-2px) scale(1.04);
+  filter: brightness(1.08);
+}
+
+.social-links__item:active {
+  transform: scale(0.9);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.social-links__item:active::after {
+  transform: scale(1.2);
+  opacity: 1;
+}
+
+.social-links__item--instagram {
+  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 45%, #8134af 100%);
+}
+
+.social-links__item--whatsapp {
+  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
+}
+
+.social-links__item--tiktok {
+  background: linear-gradient(135deg, #111827 0%, #111827 60%, #25f4ee 100%);
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding-top: 5rem;
+  }
+
+  .profile-photo {
+    height: 155px;
+  }
+
+  .profile-card {
+    width: 100%;
+  }
+
+  .contact-block {
+    bottom: 3rem;
+    gap: 0.75rem;
+  }
+
+  .social-links {
+    gap: 1rem;
+  }
+
+  .social-links__item {
+    width: 50px;
+    height: 50px;
+  }
+
+  .social-links__icon {
+    width: 24px;
+    height: 24px;
+  }
+
+  .phone-numbers__link {
+    min-width: 190px;
+    font-size: 0.78rem;
+  }
+}
+
+/* ========== ТӨМЕНГІ ЖАЗУ ========== */
+.footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  text-align: center;
+  padding: 0.85rem 1rem;
+  font-size: 0.72rem;
+  color: var(--text-soft);
+  background: linear-gradient(180deg, transparent, rgba(7, 18, 24, 0.85));
+  letter-spacing: 0.03em;
+}
+
+.footer__line {
+  display: block;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.62rem;
+  color: rgba(45, 212, 191, 0.65);
+  margin-bottom: 0.2rem;
+  letter-spacing: 0.06em;
+}
